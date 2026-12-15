@@ -7,6 +7,7 @@ import Screeners from './pages/Screeners';
 import Mood from './pages/Mood';
 import Library from './pages/Library';
 import Article from './pages/Article';
+import Login from './pages/Login';
 
 function renderPage(path) {
   if (path === '/') return <Home />;
@@ -15,6 +16,7 @@ function renderPage(path) {
   if (path === '/screeners') return <Screeners />;
   if (path === '/mood') return <Mood />;
   if (path === '/library') return <Library />;
+  if (path === '/login') return <Login />;
   if (path.startsWith('/library/')) {
     return <Article id={decodeURIComponent(path.slice('/library/'.length))} />;
   }

@@ -20,7 +20,7 @@ export default function Home() {
       <section className="hero relative overflow-hidden rounded-3xl bg-accent px-6 py-9 text-white shadow-soft sm:px-10 sm:py-12">
         <div className="relative z-10 max-w-2xl">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-black/25 px-3 py-1 text-sm font-bold">
-            <HeartHandshake size={16} aria-hidden="true" /> Free Â· Private Â· No sign-up
+            <HeartHandshake size={16} aria-hidden="true" /> Free • Private • Works offline
           </p>
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
             Whatever you're feeling, you don't have to face it alone.
@@ -90,8 +90,8 @@ export default function Home() {
           <div>
             <h2 className="font-bold text-ink">Your privacy comes first</h2>
             <p className="mt-1 text-sm text-muted">
-              No account, no personal details, no ads, no IP logging. Mood entries and bookmarks
-              stay on this device only.
+              No server account required, no ads, no tracking. Your optional profile, mood entries,
+              and bookmarks stay on this device only.
             </p>
           </div>
         </div>

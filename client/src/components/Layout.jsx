@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   House,
   PhoneCall,
@@ -9,8 +9,11 @@ import {
   Settings2,
   WifiOff,
   HeartPulse,
+  LogIn,
+  UserRound,
 } from 'lucide-react';
 import { navigate } from '../lib/router';
+import { getSession, subscribeAuth } from '../lib/auth';
 import PanicButton from './PanicButton';
 import SettingsPanel from './SettingsPanel';
 
@@ -47,6 +50,14 @@ function Brand() {
 
 export default function Layout({ path, children }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [session, setSession] = useState(() => getSession());
+
+  useEffect(() => subscribeAuth(() => setSession(getSession())), []);
+  useEffect(() => {
+    setSession(getSession());
+  }, [path]);
+
+  const displayName = session?.name?.trim() || (session?.email ? session.email.split('@')[0] : '');
 
   return (
     <div className="min-h-screen bg-surface pb-28 sm:pb-24">
@@ -61,6 +72,15 @@ export default function Layout({ path, children }) {
             <span className="chip hidden sm:inline-flex" title="Works fully offline">
               <WifiOff size={14} aria-hidden="true" /> Offline ready
             </span>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              aria-label={session ? `Open profile for ${displayName || 'signed in user'}` : 'Sign in'}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-alt px-3 py-2 text-sm font-bold text-ink transition hover:bg-accent-soft"
+            >
+              {session ? <UserRound size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}
+              <span className="hidden sm:inline">{session ? (displayName || 'Profile') : 'Sign in'}</span>
+            </button>
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}

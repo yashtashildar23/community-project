@@ -11,6 +11,7 @@ An empathetic, privacy-first, offline-first web app for crisis support. Built fr
 | 3. Clinical self-assessments | ✅ | `src/pages/Screeners.jsx` — full PHQ-9 and GAD-7, standard scoring/severity bands, no answer persistence, disclaimers, and Q9 risk escalation banner with direct helpline links |
 | 4. Mood tracker & journal | ✅ | `src/pages/Mood.jsx` — 5-point index, activity tags, optional notes, 7/14/30-day SVG trend chart, entries stored **only** in `localStorage`, deletable |
 | 5. Awareness library | ✅ | `src/pages/Library.jsx` + `Article.jsx` — 6 bite-sized guides, category filter, local bookmarks, offline reading |
+| Optional local sign-in | ✅ | `src/pages/Login.jsx` — name/email/password profile stored only in `localStorage`; sign in/out from header; **no server or real account created** |
 | Accessibility (WCAG-minded) | ✅ | High-contrast mode, larger text, reduced-motion toggle, visible focus rings, skip link, ARIA labels/roles, min 16px body text, 320px–1920px responsive |
 | Offline-first / PWA | ✅ | Bundled JSON dataset + service worker app-shell cache + installable manifest |
 | Express REST API | ✅ | `GET /api/helplines`, `/api/helplines/:id`, `/api/articles`, `/api/articles/:id`, `/api/health` — filtering, rate limiting, validation, DB-or-bundled fallback |
@@ -42,6 +43,8 @@ npm.cmd run dev             # API on :5000, client on :5173
 ```
 
 Open `http://localhost:5173`.
+
+All core features work without signing in. The optional sign-in page creates a **local profile only** on this device (browser `localStorage`); it does not contact any server. Sign in/out from the header.
 
 The API works with **no configuration** — it serves the bundled dataset. To use MongoDB Atlas:
 
