@@ -2,6 +2,7 @@ node_modules/
 dist/
 .vite/
 .wrangler/
+server/data/
 .env
 *.log
 .DS_Store

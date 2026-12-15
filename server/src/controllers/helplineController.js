@@ -1,6 +1,6 @@
 const Helpline = require('../models/Helpline');
 const { isConnected } = require('../config/db');
-const { helplines } = require('../data');
+const { allHelplines } = require('../config/sqlite');
 
 /** Shared filter used by both the database and offline paths. */
 function filterHelplines(items, { region, category, language, search } = {}) {
@@ -35,15 +35,15 @@ function filterHelplines(items, { region, category, language, search } = {}) {
   );
 }
 
-/** Try MongoDB, then fall back to the bundled offline dataset. */
+/** Try MongoDB, then the local SQLite database. */
 async function getHelplineCollection() {
-  if (!isConnected()) return helplines;
+  if (!isConnected()) return allHelplines();
   try {
     const docs = await Helpline.find().lean();
-    return docs.length ? docs : helplines;
+    return docs.length ? docs : allHelplines();
   } catch (error) {
-    console.warn('[helplines] DB read failed, using offline data:', error.message);
-    return helplines;
+    console.warn('[helplines] MongoDB read failed, using SQLite:', error.message);
+    return allHelplines();
   }
 }
 

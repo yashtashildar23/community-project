@@ -11,11 +11,12 @@ An empathetic, privacy-first, offline-first web app for crisis support. Built fr
 | 3. Clinical self-assessments | ✅ | `src/pages/Screeners.jsx` — full PHQ-9 and GAD-7, standard scoring/severity bands, no answer persistence, disclaimers, and Q9 risk escalation banner with direct helpline links |
 | 4. Mood tracker & journal | ✅ | `src/pages/Mood.jsx` — 5-point index, activity tags, optional notes, 7/14/30-day SVG trend chart, entries stored **only** in `localStorage`, deletable |
 | 5. Awareness library | ✅ | `src/pages/Library.jsx` + `Article.jsx` — 6 bite-sized guides, category filter, local bookmarks, offline reading |
-| Optional local sign-in | ✅ | `src/pages/Login.jsx` — name/email/password profile stored only in `localStorage`; sign in/out from header; **no server or real account created** |
+| Optional account + database | ✅ | `src/pages/Login.jsx` + `server/src/config/sqlite.js` — real sign-up/sign-in with hashed passwords in local SQLite; offline fallback to a local profile |
 | Accessibility (WCAG-minded) | ✅ | High-contrast mode, larger text, reduced-motion toggle, visible focus rings, skip link, ARIA labels/roles, min 16px body text, 320px–1920px responsive |
 | Offline-first / PWA | ✅ | Bundled JSON dataset + service worker app-shell cache + installable manifest |
-| Express REST API | ✅ | `GET /api/helplines`, `/api/helplines/:id`, `/api/articles`, `/api/articles/:id`, `/api/health` — filtering, rate limiting, validation, DB-or-bundled fallback |
-| MongoDB / Mongoose | ✅ | `Helpline.js` and `Article.js` schemas exactly per PRD, optional seed script |
+| Express REST API | ✅ | `GET /api/helplines`, `/api/helplines/:id`, `/api/articles`, `/api/articles/:id`, `/api/health`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` — filtering, rate limiting, validation, DB fallback |
+| SQLite database | ✅ | `server/data/mindline.sqlite` — stores helplines, articles, and users. Auto-created and seeded on first run. No external service needed. |
+| MongoDB / Mongoose | ✅ | `Helpline.js` and `Article.js` schemas exactly per PRD. Used instead of SQLite when `MONGODB_URI` is set. |
 
 ## Project layout
 
@@ -34,7 +35,7 @@ mental-health-app/
 
 ## Run it
 
-Requires Node 18+ (tested on Node 26).
+Requires Node 22+ for the built-in SQLite database (tested on Node 26).
 
 ```powershell
 cd D:\mental-health-app
@@ -44,9 +45,9 @@ npm.cmd run dev             # API on :5000, client on :5173
 
 Open `http://localhost:5173`.
 
-All core features work without signing in. The optional sign-in page creates a **local profile only** on this device (browser `localStorage`); it does not contact any server. Sign in/out from the header.
+All core features work without signing in. The optional sign-up/sign-in stores your account in the local SQLite database at `server/data/mindline.sqlite` (passwords are hashed with scrypt). If the API is not running, the app falls back to a local-only profile so it still works offline.
 
-The API works with **no configuration** — it serves the bundled dataset. To use MongoDB Atlas:
+The API works with **no configuration** — SQLite is created and seeded automatically. To use MongoDB Atlas instead:
 
 ```powershell
 Copy-Item server\.env.example server\.env
@@ -55,6 +56,34 @@ npm.cmd run seed
 ```
 
 To use a different API URL from the client, copy `client\.env.example` to `client\.env`.
+
+## Database (SQLite)
+
+The database file is `server/data/mindline.sqlite`. It is created automatically when the API starts and contains:
+
+| Table | Contents |
+| :--- | :--- |
+| `helplines` | 17 verified helplines (seeded from `shared/data/helplines.json`) |
+| `articles` | 6 awareness articles (seeded from `shared/data/articles.json`) |
+| `users` | Optional accounts: name, email, scrypt password hash + salt, created date |
+
+Check it with:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:5000/api/health | ConvertTo-Json
+```
+
+Example response:
+
+```json
+{
+  "success": true,
+  "status": "ok",
+  "database": { "helplines": 17, "articles": 6, "users": 1 }
+}
+```
+
+The database file is gitignored, so no user data is committed. Delete it to reset all accounts and re-seed the catalog on the next start.
 
 ## Production / offline check
 

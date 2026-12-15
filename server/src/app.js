@@ -5,6 +5,8 @@ const rateLimit = require('express-rate-limit');
 
 const helplineRoutes = require('./routes/helplines');
 const articleRoutes = require('./routes/articles');
+const authRoutes = require('./routes/auth');
+const { stats } = require('./config/sqlite');
 
 const app = express();
 
@@ -14,7 +16,14 @@ app.use(
   cors({
     origin: process.env.CLIENT_ORIGIN
       ? process.env.CLIENT_ORIGIN.split(',')
-      : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'],
+      : [
+          'http://localhost:5173',
+          'http://localhost:5174',
+          'http://localhost:4173',
+          'http://localhost:3000',
+          'http://127.0.0.1:5173',
+          'http://127.0.0.1:4173',
+        ],
   })
 );
 app.use(express.json({ limit: '16kb' }));
@@ -34,9 +43,11 @@ app.get('/api/health', (req, res) =>
     status: 'ok',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
+    database: stats(),
   })
 );
 
+app.use('/api/auth', apiLimiter, authRoutes);
 app.use('/api/helplines', apiLimiter, helplineRoutes);
 app.use('/api/articles', apiLimiter, articleRoutes);
 

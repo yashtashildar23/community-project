@@ -1,15 +1,15 @@
 const Article = require('../models/Article');
 const { isConnected } = require('../config/db');
-const { articles } = require('../data');
+const { allArticles } = require('../config/sqlite');
 
 async function getArticleCollection() {
-  if (!isConnected()) return articles;
+  if (!isConnected()) return allArticles();
   try {
     const docs = await Article.find().lean();
-    return docs.length ? docs : articles;
+    return docs.length ? docs : allArticles();
   } catch (error) {
-    console.warn('[articles] DB read failed, using offline data:', error.message);
-    return articles;
+    console.warn('[articles] MongoDB read failed, using SQLite:', error.message);
+    return allArticles();
   }
 }
 
